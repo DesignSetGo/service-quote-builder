@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Service Quote Builder</title>
+  <style>
+    :root {
+      --bg: #fbf9f4;
+      --paper: #fffdf8;
+      --surface: #ffffff;
+      --ink: #171615;
+      --soft: #4a4744;
+      --muted: #8a8580;
+      --rule: #e8e3da;
+      --rule-soft: #f1ede4;
+      --accent: #1f5b4a;
+      --accent-2: #d76b3a;
+      --gold: #c8a26d;
+      --display: "Iowan Old Style", "Source Serif Pro", "Apple Garamond", Baskerville, Georgia, serif;
+      --body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(90deg, rgba(23, 22, 21, 0.035) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(23, 22, 21, 0.035) 1px, transparent 1px),
+        var(--bg);
+      background-size: 44px 44px;
+      color: var(--ink);
+      font: 16px/1.5 var(--body);
+    }
+    main {
+      display: grid;
+      gap: 16px;
+      margin: 0 auto;
+      max-width: 980px;
+      padding: 24px;
+    }
+    .hero {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1.25fr .75fr;
+      overflow: hidden;
+      padding: 28px;
+      position: relative;
+    }
+    .hero::after {
+      content: "";
+      border-left: 1px solid var(--rule);
+      bottom: 0;
+      position: absolute;
+      right: 30%;
+      top: 0;
+      transform: rotate(8deg);
+      transform-origin: center;
+    }
+    .eyebrow {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .18em;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(38px, 8vw, 76px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: .94;
+      margin: 0;
+      max-width: 9ch;
+    }
+    h1 em { color: var(--accent); font-style: italic; }
+    p { color: var(--soft); margin: 0; }
+    .status {
+      align-self: end;
+      color: var(--muted);
+      font-size: 13px;
+      position: relative;
+      z-index: 1;
+    }
+    .builder {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1.1fr .9fr;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .panel h2 {
+      font-family: var(--display);
+      font-size: 24px;
+      font-weight: 400;
+      margin: 0 0 14px;
+    }
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+    button {
+      appearance: none;
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      color: var(--ink);
+      cursor: pointer;
+      display: grid;
+      font: inherit;
+      gap: 4px;
+      padding: 14px;
+      text-align: left;
+      transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+    button:hover {
+      border-color: var(--accent);
+      box-shadow: 0 16px 40px -34px rgba(23, 22, 21, .5);
+      transform: translateY(-1px);
+    }
+    button[aria-pressed="true"] {
+      background: #f7f3eb;
+      border-color: var(--accent);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .choice-title { font-weight: 700; }
+    .choice-meta { color: var(--muted); font-size: 13px; }
+    .summary {
+      background: var(--ink);
+      color: #f5efe3;
+      min-height: 100%;
+    }
+    .summary .eyebrow, .summary p { color: #cfc4b4; }
+    .amount {
+      color: var(--gold);
+      display: block;
+      font-family: var(--display);
+      font-size: clamp(54px, 10vw, 92px);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      line-height: .95;
+      margin: 18px 0 8px;
+    }
+    .line-items {
+      border-top: 1px solid rgba(245, 239, 227, .18);
+      display: grid;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 18px;
+    }
+    .line-item {
+      color: #f5efe3;
+      display: flex;
+      font-size: 14px;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      main { padding: 16px; }
+      .hero, .builder { grid-template-columns: 1fr; }
+      .hero::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Interactive estimate</p>
+        <h1>Price a project <em>without</em> the spreadsheet.</h1>
+      </div>
+      <p class="status" data-testid="quote-status">Connecting to WordPress...</p>
+    </section>
+
+    <section class="builder">
+      <div class="panel">
+        <p class="eyebrow">Scope</p>
+        <h2>Choose a package</h2>
+        <div class="choices" id="packages">
+          <button type="button" data-package="1200" aria-pressed="true"><span class="choice-title">Launch page</span><span class="choice-meta">One focused page, polished copy, and launch QA.</span></button>
+          <button type="button" data-package="2800" aria-pressed="false"><span class="choice-title">Campaign kit</span><span class="choice-meta">Landing page, email section, social cuts, and analytics setup.</span></button>
+          <button type="button" data-package="5200" aria-pressed="false"><span class="choice-title">Full funnel</span><span class="choice-meta">Multi-page funnel, content migration, and conversion reporting.</span></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="eyebrow">Add-ons</p>
+        <h2>Fit the timeline</h2>
+        <div class="choices" id="addons">
+          <button type="button" data-addon="750" aria-pressed="false"><span class="choice-title">Rush timeline</span><span class="choice-meta">Two week delivery window.</span></button>
+          <button type="button" data-addon="500" aria-pressed="false"><span class="choice-title">Copy polish</span><span class="choice-meta">Rewrite headlines, CTAs, and form prompts.</span></button>
+          <button type="button" data-addon="900" aria-pressed="false"><span class="choice-title">Launch QA</span><span class="choice-meta">Browser checks, tracking checks, and launch checklist.</span></button>
+        </div>
+      </div>
+
+      <aside class="panel summary">
+        <p class="eyebrow">Estimate</p>
+        <strong class="amount" data-testid="quote-total">$1,200</strong>
+        <p>Built from the selected package and upgrades. Final proposals still leave room for nuance.</p>
+        <div class="line-items" id="line-items" aria-live="polite"></div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var packageButtons = Array.prototype.slice.call(document.querySelectorAll('[data-package]'));
+      var addonButtons = Array.prototype.slice.call(document.querySelectorAll('[data-addon]'));
+      var total = document.querySelector('[data-testid="quote-total"]');
+      var lines = document.getElementById('line-items');
+      var status = document.querySelector('[data-testid="quote-status"]');
+
+      function money(value) {
+        return '$' + value.toLocaleString('en-US');
+      }
+
+      function selectedPackage() {
+        return packageButtons.find(function (button) {
+          return button.getAttribute('aria-pressed') === 'true';
+        }) || packageButtons[0];
+      }
+
+      function label(button) {
+        return button.querySelector('.choice-title').textContent;
+      }
+
+      function update() {
+        var baseButton = selectedPackage();
+        var amount = Number(baseButton.getAttribute('data-package'));
+        var items = [{ name: label(baseButton), amount: amount }];
+        addonButtons.forEach(function (button) {
+          if (button.getAttribute('aria-pressed') === 'true') {
+            var price = Number(button.getAttribute('data-addon'));
+            amount += price;
+            items.push({ name: label(button), amount: price });
+          }
+        });
+        total.textContent = money(amount);
+        lines.innerHTML = items.map(function (item) {
+          return '<div class="line-item"><span>' + item.name + '</span><strong>' + money(item.amount) + '</strong></div>';
+        }).join('');
+      }
+
+      packageButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          packageButtons.forEach(function (other) { other.setAttribute('aria-pressed', other === button ? 'true' : 'false'); });
+          update();
+        });
+      });
+      addonButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+          update();
+        });
+      });
+
+      (async function connect() {
+        while (!window.dsgo) await new Promise(function (resolve) { setTimeout(resolve, 20); });
+        try {
+          var info = await window.dsgo.site.info();
+          status.textContent = 'Connected to ' + info.title + '.';
+        } catch (err) {
+          status.textContent = 'Ready to estimate.';
+        }
+      })();
+      update();
+    })();
+  </script>
+</body>
+</html>
